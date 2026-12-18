@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BYSO Italy | Bangladesh Youth Sports Organisation — Bolzano</title>
+  <meta name="description" content="Bangladesh Youth Sports Organisation (BYSO) in Italy. Building Champions. Uniting Youth. Player registration, eFootball-style teams, and VS match schedules across Bolzano, Trento, Vicenza, and Verona." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#101B31',
+            gold: '#E4B85C',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --byso-navy: #101B31;
+      --byso-gold: #E4B85C;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #F4F6F9;
+      color: #0F172A;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .hero-bg {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(228, 184, 92, 0.28), transparent 42%),
+        radial-gradient(circle at 80% 80%, rgba(37, 99, 235, 0.25), transparent 46%),
+        linear-gradient(135deg, #0D1628 0%, #101B31 55%, #1A2B4C 100%);
+    }
+    .card-dark {
+      background: linear-gradient(160deg, #101B31 0%, #162647 55%, #0D1628 100%);
+      border: 1px solid rgba(228, 184, 92, 0.35);
+    }
+    .card-dark:hover {
+      border-color: #E4B85C;
+      box-shadow: 0 18px 36px rgba(16, 27, 49, 0.32);
+    }
+    .nav-active {
+      background-color: #E4B85C;
+      color: #101B31 !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-40 bg-[#101B31] text-white border-b border-[#E4B85C]/30 shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+      <button onclick="navigate('home')" class="flex items-center gap-2.5 text-left">
+        <svg viewBox="0 0 100 112" class="w-9 h-10 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M50 4L92 18V54C92 78.5 74.2 98.4 50 108C25.8 98.4 8 78.5 8 54V18L50 4Z" fill="#101B31" stroke="#E4B85C" stroke-width="5"/>
+          <path d="M50 26L53 33L60.5 33.6L54.8 38.5L56.5 46L50 42L43.5 46L45.2 38.5L39.5 33.6L47 33L50 26Z" fill="#E4B85C"/>
+          <text x="50" y="84" text-anchor="middle" fill="#E4B85C" font-size="16" font-weight="900" letter-spacing="2">BYSO</text>
+        </svg>
+        <div class="leading-tight">
+          <div class="font-black text-base tracking-wider">BYSO</div>
+          <div class="text-[10px] text-[#E4B85C] font-bold uppercase tracking-widest">Italy • Bolzano</div>
+        </div>
+      </button>
+
+      <nav class="hidden md:flex items-center gap-1" id="desktop-nav"></nav>
+
+      <button onclick="toggleMobileMenu()" class="md:hidden px-3 py-2 rounded-xl bg-white/10 text-xs font-bold">
+        Menu
+      </button>
+    </div>
+    <div id="mobile-nav" class="hidden md:hidden bg-[#101B31] border-t border-white/10 px-4 py-3 space-y-1"></div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main id="app" class="flex-1"></main>
+
+  <!-- FOOTER -->
+  <footer class="bg-[#101B31] text-slate-300 border-t border-[#E4B85C]/25 py-8 text-center text-xs mt-10">
+    <div class="max-w-6xl mx-auto px-4 space-y-2">
+      <div class="text-white font-black text-sm">Bangladesh Youth Sports Organisation (Italy)</div>
+      <div class="text-[#E4B85C] font-bold">Building Champions. Uniting Youth.</div>
+      <div class="flex flex-wrap justify-center gap-4 pt-1">
+        <button onclick="navigate('contact')" class="hover:text-white">Contact</button>
+        <button onclick="navigate('admin')" class="hover:text-white">Admin Login</button>
+        <button onclick="resetDemoData()" class="text-[#E4B85C] hover:underline font-bold">Reset Demo Data</button>
+      </div>
+      <div class="text-slate-400 pt-1">© 2026 BYSO Italy • Bolzano Hub</div>
+    </div>
+  </footer>
+
+  <!-- MODAL CONTAINER -->
+  <div id="modal-root"></div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-[#101B31] text-white border border-[#E4B85C] px-4 py-3 rounded-2xl shadow-2xl text-xs sm:text-sm font-bold"></div>
+
+  <script>
+    const STORAGE_KEY = 'byso_italy_standalone_v2';
+
+    const DEFAULT_DATA = {
+      players: [
+        { id: 'demo-p1', playerId: 'BYSO-2026-0001', fullName: 'Tanvir Ahmed', dob: '2004-05-14', contact: '+39 340 123 4567', city: 'Bolzano', status: 'Approved' },
+        { id: 'demo-p2', playerId: 'BYSO-2026-0002', fullName: 'Mehedi Hasan', dob: '2005-09-22', contact: '+39 345 234 5678', city: 'Bolzano', status: 'Approved' },
+        { id: 'demo-p3', playerId: 'BYSO-2026-0003', fullName: 'Farhan Kabir', dob: '2006-02-08', contact: '+39 347 345 6789', city: 'Trento', status: 'Approved' },
+        { id: 'demo-p4', playerId: 'BYSO-2026-0004', fullName: 'Sadia Afrin', dob: '2005-12-01', contact: '+39 348 456 7890', city: 'Vicenza', status: 'Approved' },
+        { id: 'demo-p5', playerId: 'BYSO-2026-0005', fullName: 'Nafis Iqbal', dob: '2007-03-19', contact: '+39 349 567 8901', city: 'Verona', status: 'Approved' },
+        { id: 'demo-p6', playerId: 'BYSO-2026-0006', fullName: 'Arifur Rahman', dob: '2004-11-04', contact: '+39 342 111 2233', city: 'Bolzano', status: 'Approved' },
+        { id: 'demo-p7', playerId: 'BYSO-2026-0007', fullName: 'Rashedul Islam', dob: '2006-07-11', contact: '+39 342 678 9012', city: 'Merano', status: 'Pending' }
+      ],
+      teams: [
+        { id: 'demo-t1', name: 'Bolzano Bengal FC', city: 'Bolzano', ownerId: 'demo-p1', ownerName: 'Tanvir Ahmed', color: '#E4B85C', bg: '#101B31', memberIds: ['demo-p1', 'demo-p2', 'demo-p6'], status: 'Approved' },
+        { id: 'demo-t2', name: 'Trento Tigers SC', city: 'Trento', ownerId: 'demo-p3', ownerName: 'Farhan Kabir', color: '#34D399', bg: '#064E3B', memberIds: ['demo-p3'], status: 'Approved' },
+        { id: 'demo-t3', name: 'Vicenza Strikers', city: 'Vicenza', ownerId: 'demo-p4', ownerName: 'Sadia Afrin', color: '#38BDF8', bg: '#0F172A', memberIds: ['demo-p4'], status: 'Approved' },
+        { id: 'demo-t4', name: 'Verona United', city: 'Verona', ownerId: 'demo-p5', ownerName: 'Nafis Iqbal', color: '#F87171', bg: '#450A0A', memberIds: ['demo-p5'], status: 'Approved' }
+      ],
+      matches: [
+        { id: 'demo-m1', teamAId: 'demo-t1', teamBId: 'demo-t2', date: '2026-12-27', time: '15:30', venue: 'Campo Sportivo Druso, Bolzano', status: 'Upcoming', scoreA: '', scoreB: '' },
+        { id: 'demo-m2', teamAId: 'demo-t3', teamBId: 'demo-t4', date: '2027-01-03', time: '16:00', venue: 'Centro Sportivo Palladio, Vicenza', status: 'Upcoming', scoreA: '', scoreB: '' },
+        { id: 'demo-m3', teamAId: 'demo-t1', teamBId: 'demo-t4', date: '2026-12-12', time: '14:00', venue: 'Campo Righi, Bolzano', status: 'Completed', scoreA: '3', scoreB: '1' }
+      ]
+    };
+
+    let state = {
+      page: 'home',
+      isAdmin: false,
+      adminTab: 'players',
+      matchFilter: 'All',
+      playerSearch: '',
+      playerCity: 'All',
+      teamCity: 'All',
+      data: loadData()
+    };
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+      } catch (e) {}
+    }
+
+    function resetDemoData() {
+      state.data = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      saveData();
+      showToast('Demo data reset successfully!');
+      render();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    function initials(name) {
+      return (name || '?').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+    }
+
+    function birthYear(dob) {
+      if (!dob) return '—';
+      const y = new Date(dob).getFullYear();
+      return isNaN(y) ? '—' : y;
+    }
+
+    function getTeam(id) {
+      return state.data.teams.find(t => t.id === id);
+    }
+
+    function getApprovedPlayers() {
+      return state.data.players.filter(p => p.status === 'Approved');
+    }
+
+    function navigate(page) {
+      state.page = page;
+      document.getElementById('mobile-nav').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      render();
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-nav').classList.toggle('hidden');
+    }
+
+    function renderNav() {
+      const links = [
+        { id: 'home', label: 'Home' },
+        { id: 'players', label: 'Players' },
+        { id: 'teams', label: 'Teams' },
+        { id: 'matches', label: 'Matches' },
+        { id: 'register', label: 'Register' },
+        { id: 'contact', label: 'Contact' },
+        { id: 'admin', label: 'Admin' }
+      ];
+      document.getElementById('desktop-nav').innerHTML = links.map(l => `
+        <button onclick="navigate('${l.id}')" class="px-3 py-2 rounded-xl text-sm font-bold transition ${state.page === l.id ? 'nav-active' : 'text-slate-200 hover:bg-white/10'}">${l.label}</button>
+      `).join('');
+      document.getElementById('mobile-nav').innerHTML = links.map(l => `
+        <button onclick="navigate('${l.id}')" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-bold ${state.page === l.id ? 'nav-active' : 'text-slate-200 hover:bg-white/10'}">${l.label}</button>
+      `).join('');
+    }
+
+    function teamLogoHTML(team, size = 'w-14 h-14 text-sm') {
+      const bg = team?.bg || '#101B31';
+      const color = team?.color || '#E4B85C';
+      return `<div class="${size} rounded-2xl flex items-center justify-center font-black border-2 shrink-0 shadow-md" style="background:${bg};border-color:${color};color:${color}">${initials(team?.name)}</div>`;
+    }
+
+    function matchCardHTML(m) {
+      const a = getTeam(m.teamAId);
+      const b = getTeam(m.teamBId);
+      if (!a || !b) return '';
+      const center = m.status === 'Completed'
+        ? `<div class="text-2xl sm:text-3xl font-black text-[#E4B85C]">${m.scoreA || 0} - ${m.scoreB || 0}</div>`
+        : `<div class="w-11 h-11 rounded-full bg-[#E4B85C] text-[#101B31] font-black text-sm flex items-center justify-center shadow-lg">VS</div>`;
+      return `
+        <div onclick="openMatchModal('${m.id}')" class="card-dark text-white rounded-3xl p-5 cursor-pointer transition">
+          <div class="flex items-center justify-between mb-4 text-[11px] font-bold">
+            <span class="text-[#E4B85C] uppercase tracking-wider">${m.date} • ${m.time}</span>
+            <span class="px-2.5 py-0.5 rounded-full uppercase ${m.status === 'Completed' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-[#E4B85C]/20 text-[#E4B85C]'}">${m.status}</span>
+          </div>
+          <div class="grid grid-cols-11 items-center gap-2 py-2">
+            <div class="col-span-4 flex flex-col items-center text-center gap-2">
+              ${teamLogoHTML(a)}
+              <div class="text-xs sm:text-sm font-black">${a.name}</div>
+            </div>
+            <div class="col-span-3 flex justify-center">${center}</div>
+            <div class="col-span-4 flex flex-col items-center text-center gap-2">
+              ${teamLogoHTML(b)}
+              <div class="text-xs sm:text-sm font-black">${b.name}</div>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-white/10 flex justify-between text-xs text-slate-300">
+            <span class="truncate">📍 ${m.venue}</span>
+            <span class="text-[#E4B85C] font-bold ml-2 shrink-0">Details →</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHome() {
+      const approved = getApprovedPlayers();
+      const upcoming = state.data.matches.filter(m => m.status === 'Upcoming');
+      return `
+        <section class="hero-bg text-white py-16 sm:py-24 px-4 text-center">
+          <div class="max-w-5xl mx-auto">
+            <svg viewBox="0 0 100 112" class="w-24 h-28 mx-auto mb-5 drop-shadow-2xl" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M50 4L92 18V54C92 78.5 74.2 98.4 50 108C25.8 98.4 8 78.5 8 54V18L50 4Z" fill="#101B31" stroke="#E4B85C" stroke-width="5"/>
+              <path d="M50 26L53 33L60.5 33.6L54.8 38.5L56.5 46L50 42L43.5 46L45.2 38.5L39.5 33.6L47 33L50 26Z" fill="#E4B85C"/>
+              <text x="50" y="84" text-anchor="middle" fill="#E4B85C" font-size="16" font-weight="900" letter-spacing="2">BYSO</text>
+            </svg>
+            <div class="inline-block px-4 py-1 rounded-full bg-white/10 border border-[#E4B85C]/40 text-[#E4B85C] text-xs font-bold uppercase tracking-widest mb-4">
+              Italy • Bolzano & Northern Italy
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-black tracking-tight">Bangladesh Youth Sports Organisation</h1>
+            <p class="text-lg sm:text-2xl text-[#E4B85C] font-bold mt-3">Building Champions. Uniting Youth.</p>
+            <p class="text-slate-300 max-w-2xl mx-auto mt-3 text-sm sm:text-base">
+              Create your team, showcase your squad, follow VS match fixtures, and unite Bangladeshi youth athletes across Bolzano, Trento, Vicenza, and Verona.
+            </p>
+            <div class="flex flex-wrap justify-center gap-3 mt-8">
+              <button onclick="navigate('register')" class="px-7 py-3.5 rounded-xl bg-[#E4B85C] text-[#101B31] font-extrabold text-sm shadow-lg">Register as a Player</button>
+              <button onclick="navigate('teams')" class="px-6 py-3.5 rounded-xl bg-white/10 border border-white/25 text-white font-bold text-sm">Select Team</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="max-w-5xl mx-auto px-4 -mt-7 relative z-10">
+          <div class="bg-white rounded-2xl shadow-xl border border-slate-200 grid grid-cols-3 divide-x divide-slate-200 text-center">
+            <div class="p-4 sm:p-6">
+              <div class="text-2xl sm:text-3xl font-black text-[#101B31]">${approved.length}</div>
+              <div class="text-[11px] font-bold uppercase text-slate-500 mt-1">Approved Players</div>
+            </div>
+            <div class="p-4 sm:p-6">
+              <div class="text-2xl sm:text-3xl font-black text-[#101B31]">${state.data.teams.length}</div>
+              <div class="text-[11px] font-bold uppercase text-slate-500 mt-1">Active Teams</div>
+            </div>
+            <div class="p-4 sm:p-6">
+              <div class="text-2xl sm:text-3xl font-black text-[#C99B3B]">${upcoming.length}</div>
+              <div class="text-[11px] font-bold uppercase text-slate-500 mt-1">Upcoming Matches</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="max-w-6xl mx-auto px-4 pt-14">
+          <div class="flex items-end justify-between mb-6">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-widest text-[#C99B3B]">Matchday</span>
+              <h2 class="text-2xl sm:text-3xl font-black text-[#101B31]">Upcoming VS Fixtures</h2>
+            </div>
+            <button onclick="navigate('matches')" class="text-sm font-bold text-[#101B31]">All Matches →</button>
+          </div>
+          <div class="grid md:grid-cols-2 gap-6">
+            ${state.data.matches.slice(0, 2).map(matchCardHTML).join('')}
+          </div>
+        </section>
+
+        <section class="max-w-6xl mx-auto px-4 pt-14">
+          <div class="flex items-end justify-between mb-6">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-widest text-[#C99B3B]">Clubs</span>
+              <h2 class="text-2xl sm:text-3xl font-black text-[#101B31]">Featured Teams</h2>
+            </div>
+            <button onclick="navigate('teams')" class="text-sm font-bold text-[#101B31]">Team Selection →</button>
+          </div>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            ${state.data.teams.slice(0, 4).map(t => `
+              <div onclick="openTeamModal('${t.id}')" class="bg-white rounded-3xl p-5 border border-slate-200 hover:border-[#E4B85C] shadow-sm hover:shadow-xl transition cursor-pointer flex flex-col items-center text-center">
+                ${teamLogoHTML(t, 'w-20 h-20 text-lg')}
+                <h3 class="font-black text-[#101B31] text-base mt-3">${t.name}</h3>
+                <div class="text-xs text-slate-500 mt-1">📍 ${t.city}</div>
+                <div class="text-[11px] font-bold bg-[#F4F6F9] text-[#101B31] px-3 py-1 rounded-full mt-3">${t.memberIds.length} Players</div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <section class="max-w-6xl mx-auto px-4 pt-14">
+          <div class="flex items-end justify-between mb-6">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-widest text-[#C99B3B]">Community</span>
+              <h2 class="text-2xl sm:text-3xl font-black text-[#101B31]">Featured Players</h2>
+            </div>
+            <button onclick="navigate('players')" class="text-sm font-bold text-[#101B31]">Full Directory →</button>
+          </div>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            ${approved.slice(0, 4).map(p => `
+              <div class="card-dark text-white rounded-3xl p-5 flex flex-col items-center text-center">
+                <div class="w-20 h-20 rounded-full bg-[#1B2D52] border-2 border-[#E4B85C] text-[#E4B85C] font-black text-xl flex items-center justify-center">${initials(p.fullName)}</div>
+                <div class="font-mono text-[10px] font-bold text-[#E4B85C] mt-3">${p.playerId}</div>
+                <h3 class="font-black text-base mt-0.5">${p.fullName}</h3>
+                <div class="text-xs text-slate-300 mt-1">${p.city} • Born ${birthYear(p.dob)}</div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderPlayers() {
+      const approved = getApprovedPlayers();
+      const cities = ['All', ...new Set(approved.map(p => p.city))];
+      const filtered = approved.filter(p => {
+        const q = state.playerSearch.toLowerCase();
+        return (p.fullName.toLowerCase().includes(q) || p.playerId.toLowerCase().includes(q)) &&
+               (state.playerCity === 'All' || p.city === state.playerCity);
+      });
+      return `
+        <div class="max-w-6xl mx-auto px-4 py-12">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-widest text-[#C99B3B]">Player Cards</span>
+              <h1 class="text-3xl font-black text-[#101B31]">Player Directory</h1>
+              <p class="text-slate-500 text-xs sm:text-sm">Approved players only. Contact numbers and full birth dates remain private.</p>
+            </div>
+            <button onclick="navigate('register')" class="px-5 py-2.5 rounded-xl bg-[#101B31] text-[#E4B85C] font-bold text-sm">+ Register Player</button>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 mb-7 grid sm:grid-cols-3 gap-3">
+            <input oninput="state.playerSearch=this.value;render();" value="${state.playerSearch}" placeholder="Search name or Player ID..." class="sm:col-span-2 px-4 py-2.5 rounded-xl border border-slate-200 text-sm"/>
+            <select onchange="state.playerCity=this.value;render();" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-white">
+              ${cities.map(c => `<option value="${c}" ${state.playerCity===c?'selected':''}>${c==='All'?'All Cities':c}</option>`).join('')}
+            </select>
+          </div>
+          <div class="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+            ${filtered.map(p => `
+              <div class="card-dark text-white rounded-3xl p-5 flex flex-col items-center text-center">
+                <div class="w-full flex justify-between text-[10px] mb-2">
+                  <span class="font-mono text-[#E4B85C] font-bold">${p.playerId}</span>
+                  <span class="bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-bold">Approved</span>
+                </div>
+                <div class="w-20 h-20 rounded-full bg-[#1B2D52] border-2 border-[#E4B85C] text-[#E4B85C] font-black text-xl flex items-center justify-center">${initials(p.fullName)}</div>
+                <h3 class="font-black text-lg mt-3">${p.fullName}</h3>
+                <div class="text-xs text-slate-300 mt-1">📍 ${p.city}</div>
+                <div class="w-full mt-4 pt-3 border-t border-white/10 text-[11px] text-slate-300 flex justify-between">
+                  <span>Born ${birthYear(p.dob)}</span>
+                  <span class="text-[#E4B85C] font-bold">BYSO Card</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTeams() {
+      const cities = ['All', ...new Set(state.data.teams.map(t => t.city))];
+      const filtered = state.data.teams.filter(t => state.teamCity === 'All' || t.city === state.teamCity);
+      return `
+        <div class="max-w-6xl mx-auto px-4 py-12">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-widest text-[#C99B3B]">eFootball Club Mode</span>
+              <h1 class="text-3xl font-black text-[#101B31]">Team Selection</h1>
+            </div>
+            <div class="flex gap-2">
+              <select onchange="state.teamCity=this.value;render();" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-white">
+                ${cities.map(c => `<option value="${c}" ${state.teamCity===c?'selected':''}>${c==='All'?'All Cities':c}</option>`).join('')}
+              </select>
+              <button onclick="openCreateTeamModal()" class="px-5 py-2.5 rounded-xl bg-[#E4B85C] text-[#101B31] font-extrabold text-sm">+ Create Team</button>
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            ${filtered.map(t => `
+              <div onclick="openTeamModal('${t.id}')" class="card-dark text-white rounded-3xl p-6 cursor-pointer transition">
+                <div class="flex items-center gap-4">
+                  ${teamLogoHTML(t, 'w-20 h-20 text-lg')}
+                  <div>
+                    <div class="text-[10px] font-bold uppercase tracking-widest text-[#E4B85C]">${t.city}</div>
+                    <h3 class="text-xl font-black">${t.name}</h3>
+                    <div class="text-xs text-slate-300 mt-1">Owner: <span class="text-white font-bold">${t.ownerName}</span></div>
+                  </div>
+                </div>
+                <div class="mt-5 pt-4 border-t border-white/10 flex justify-between items-center text-xs">
+                  <span class="text-slate-300">Click to view roster</span>
+                  <span class="font-extrabold text-[#E4B85C] bg-[#E4B85C]/15 px-3 py-1 rounded-full">${t.memberIds.length} Players</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMatches() {
+      const filtered = state.data.matches.filter(m => state.matchFilter === 'All' || m.status === state.matchFilter);
+      return `
+        <div class="max-w-6xl mx-auto px-4 py-12">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-widest text-[#C99B3B]">Fixtures & Results</span>
+              <h1 class="text-3xl font-black text-[#101B31]">Match Schedule</h1>
+            </div>
+            <div class="flex gap-2">
+              ${['All', 'Upcoming', 'Completed'].map(tab => `
+                <button onclick="state.matchFilter='${tab}';render();" class="px-4 py-2 rounded-xl text-xs font-bold ${state.matchFilter===tab?'bg-[#101B31] text-[#E4B85C]':'bg-white border border-slate-200 text-slate-600'}">${tab}</button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="grid md:grid-cols-2 gap-6">${filtered.map(matchCardHTML).join('')}</div>
+        </div>
+      `;
+    }
+
+    function renderRegister() {
+      return `
+        <div class="max-w-xl mx-auto px-4 py-12">
+          <div class="text-center mb-7">
+            <span class="text-xs font-extrabold uppercase tracking-widest text-[#C99B3B]">Quick Registration</span>
+            <h1 class="text-3xl font-black text-[#101B31]">Register as a Player</h1>
+            <p class="text-slate-500 text-xs sm:text-sm mt-1">Your contact number and full DOB remain private.</p>
+          </div>
+          <form onsubmit="handleRegisterSubmit(event)" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-[#101B31] mb-1">Full Name *</label>
+              <input id="reg-name" required placeholder="e.g. Tanvir Ahmed" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm"/>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-[#101B31] mb-1">Date of Birth *</label>
+              <input id="reg-dob" type="date" required class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm"/>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-[#101B31] mb-1">Contact Number * (Private)</label>
+              <input id="reg-contact" type="tel" required placeholder="+39 340 123 4567" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm"/>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-[#101B31] mb-1">City (Italy) *</label>
+              <select id="reg-city" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm bg-white font-semibold">
+                <option value="Bolzano">★ Bolzano (Primary Hub)</option>
+                <option value="Trento">Trento</option>
+                <option value="Vicenza">Vicenza</option>
+                <option value="Verona">Verona</option>
+                <option value="Merano">Merano</option>
+              </select>
+            </div>
+            <button type="submit" class="w-full py-3.5 rounded-xl bg-[#101B31] text-[#E4B85C] font-extrabold text-sm shadow-md">Submit Registration</button>
+          </form>
+        </div>
+      `;
+    }
+
+    function handleRegisterSubmit(e) {
+      e.preventDefault();
+      const nextNum = state.data.players.length + 1;
+      const p = {
+        id: 'p_' + Date.now(),
+        playerId: 'BYSO-2026-' + String(nextNum).padStart(4, '0'),
+        fullName: document.getElementById('reg-name').value.trim(),
+        dob: document.getElementById('reg-dob').value,
+        contact: document.getElementById('reg-contact').value.trim(),
+        city: document.getElementById('reg-city').value,
+        status: 'Pending'
+      };
+      state.data.players.unshift(p);
+      saveData();
+      showToast('Registration submitted! Status: Pending admin approval.');
+      navigate('home');
+    }
+
+    function renderContact() {
+      return `
+        <div class="max-w-4xl mx-auto px-4 py-12">
+          <div class="text-center mb-8">
+            <span class="text-xs font-extrabold uppercase tracking-widest text-[#C99B3B]">Get In Touch</span>
+            <h1 class="text-3xl font-black text-[#101B31]">Contact BYSO Italy</h1>
+          </div>
+          <div class="grid md:grid-cols-5 gap-6">
+            <div class="md:col-span-2 card-dark text-white rounded-3xl p-6 space-y-3 text-xs">
+              <h2 class="text-lg font-black text-[#E4B85C]">Bolzano Hub</h2>
+              <div>📍 Bolzano, South Tyrol, Italy</div>
+              <div>📧 info@byso-italy.org</div>
+              <div>📞 +39 340 000 0000</div>
+            </div>
+            <form onsubmit="event.preventDefault();showToast('Message sent to BYSO Bolzano Hub!');this.reset();" class="md:col-span-3 bg-white rounded-3xl p-6 border border-slate-200 space-y-3">
+              <input required placeholder="Your Name *" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm"/>
+              <input type="email" placeholder="Your Email" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm"/>
+              <textarea required rows="4" placeholder="Your Message *" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm"></textarea>
+              <button type="submit" class="w-full py-3 rounded-xl bg-[#101B31] text-[#E4B85C] font-extrabold text-sm">Send Message</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdmin() {
+      if (!state.isAdmin) {
+        return `
+          <div class="max-w-md mx-auto px-4 py-16">
+            <form onsubmit="event.preventDefault();state.isAdmin=true;showToast('Signed in as Admin');render();" class="bg-white rounded-3xl p-8 border border-slate-200 shadow-lg space-y-4">
+              <div class="text-center">
+                <h1 class="text-2xl font-black text-[#101B31]">Admin Control</h1>
+                <p class="text-xs text-slate-500 mt-1">Sign in to manage players, teams & matches</p>
+              </div>
+              <input type="email" value="admin@byso-italy.org" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm"/>
+              <input type="password" value="admin123" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm"/>
+              <button type="submit" class="w-full py-3 rounded-xl bg-[#101B31] text-[#E4B85C] font-extrabold text-sm">Sign In</button>
+            </form>
+          </div>
+        `;
+      }
+
+      const tabs = ['players', 'teams', 'matches'];
+      let body = '';
+      if (state.adminTab === 'players') {
+        body = `
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-[#101B31] text-white uppercase">
+                <tr><th class="px-4 py-3">Player</th><th class="px-4 py-3">ID</th><th class="px-4 py-3">City</th><th class="px-4 py-3">Status</th><th class="px-4 py-3 text-right">Action</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${state.data.players.map(p => `
+                  <tr>
+                    <td class="px-4 py-3 font-bold">${p.fullName}</td>
+                    <td class="px-4 py-3 font-mono text-[#C99B3B] font-bold">${p.playerId}</td>
+                    <td class="px-4 py-3">${p.city}</td>
+                    <td class="px-4 py-3">${p.status}</td>
+                    <td class="px-4 py-3 text-right space-x-1">
+                      ${p.status !== 'Approved' ? `<button onclick="setPlayerStatus('${p.id}','Approved')" class="px-2 py-1 bg-emerald-600 text-white rounded font-bold">Approve</button>` : ''}
+                      <button onclick="deletePlayer('${p.id}')" class="px-2 py-1 bg-rose-600 text-white rounded font-bold">Delete</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (state.adminTab === 'teams') {
+        body = `
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-[#101B31] text-white uppercase">
+                <tr><th class="px-4 py-3">Team</th><th class="px-4 py-3">City</th><th class="px-4 py-3">Owner</th><th class="px-4 py-3">Members</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${state.data.teams.map(t => `
+                  <tr>
+                    <td class="px-4 py-3 font-bold">${t.name}</td>
+                    <td class="px-4 py-3">${t.city}</td>
+                    <td class="px-4 py-3">${t.ownerName}</td>
+                    <td class="px-4 py-3">${t.memberIds.length}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else {
+        body = `
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-[#101B31] text-white uppercase">
+                <tr><th class="px-4 py-3">Matchup</th><th class="px-4 py-3">Date</th><th class="px-4 py-3">Venue</th><th class="px-4 py-3">Status</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${state.data.matches.map(m => `
+                  <tr>
+                    <td class="px-4 py-3 font-bold">${getTeam(m.teamAId)?.name || ''} vs ${getTeam(m.teamBId)?.name || ''}</td>
+                    <td class="px-4 py-3">${m.date} • ${m.time}</td>
+                    <td class="px-4 py-3">${m.venue}</td>
+                    <td class="px-4 py-3">${m.status}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="max-w-6xl mx-auto px-4 py-12">
+          <div class="flex justify-between items-center mb-6">
+            <h1 class="text-3xl font-black text-[#101B31]">Admin Dashboard</h1>
+            <button onclick="state.isAdmin=false;render();" class="px-4 py-2 rounded-xl bg-slate-200 text-xs font-bold">Sign Out</button>
+          </div>
+          <div class="flex gap-2 mb-6">
+            ${tabs.map(t => `<button onclick="state.adminTab='${t}';render();" class="px-4 py-2 rounded-xl text-xs font-bold capitalize ${state.adminTab===t?'bg-[#101B31] text-[#E4B85C]':'bg-white border border-slate-200'}">${t}</button>`).join('')}
+          </div>
+          ${body}
+        </div>
+      `;
+    }
+
+    function setPlayerStatus(id, status) {
+      const p = state.data.players.find(x => x.id === id);
+      if (p) p.status = status;
+      saveData();
+      showToast('Player status updated!');
+      render();
+    }
+
+    function deletePlayer(id) {
+      state.data.players = state.data.players.filter(x => x.id !== id);
+      saveData();
+      showToast('Player removed.');
+      render();
+    }
+
+    function closeModal() {
+      document.getElementById('modal-root').innerHTML = '';
+    }
+
+    function openTeamModal(id) {
+      const t = getTeam(id);
+      if (!t) return;
+      const members = t.memberIds.map(mid => state.data.players.find(p => p.id === mid)).filter(Boolean);
+      document.getElementById('modal-root').innerHTML = `
+        <div onclick="closeModal()" class="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+          <div onclick="event.stopPropagation()" class="card-dark text-white rounded-3xl max-w-lg w-full p-6 space-y-4">
+            <div class="flex items-start justify-between">
+              <div class="flex items-center gap-4">
+                ${teamLogoHTML(t, 'w-16 h-16 text-lg')}
+                <div>
+                  <div class="text-[10px] text-[#E4B85C] font-bold uppercase">${t.city}</div>
+                  <h2 class="text-2xl font-black">${t.name}</h2>
+                  <div class="text-xs text-slate-300">Owner: ${t.ownerName}</div>
+                </div>
+              </div>
+              <button onclick="closeModal()" class="px-2.5 py-1 rounded-lg bg-white/10 text-xs">✕</button>
+            </div>
+            <div>
+              <h3 class="text-xs font-bold uppercase text-[#E4B85C] mb-2">Squad Roster (${members.length})</h3>
+              <div class="space-y-2">
+                ${members.map(m => `
+                  <div class="flex items-center gap-3 bg-white/5 rounded-xl p-2.5 text-xs">
+                    <div class="w-8 h-8 rounded-full bg-[#1B2D52] border border-[#E4B85C] text-[#E4B85C] font-black flex items-center justify-center">${initials(m.fullName)}</div>
+                    <div>
+                      <div class="font-bold">${m.fullName}</div>
+                      <div class="text-slate-400">${m.playerId} • ${m.city}</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openMatchModal(id) {
+      const m = state.data.matches.find(x => x.id === id);
+      if (!m) return;
+      const a = getTeam(m.teamAId);
+      const b = getTeam(m.teamBId);
+      document.getElementById('modal-root').innerHTML = `
+        <div onclick="closeModal()" class="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+          <div onclick="event.stopPropagation()" class="card-dark text-white rounded-3xl max-w-lg w-full p-6 space-y-4 text-center">
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-bold uppercase text-[#E4B85C]">${m.status} Match</span>
+              <button onclick="closeModal()" class="px-2.5 py-1 rounded-lg bg-white/10 text-xs">✕</button>
+            </div>
+            <div class="grid grid-cols-11 items-center gap-2 py-2">
+              <div class="col-span-4 flex flex-col items-center gap-2">${teamLogoHTML(a)}<div class="font-black text-sm">${a.name}</div></div>
+              <div class="col-span-3 text-xl font-black text-[#E4B85C]">${m.status==='Completed' ? `${m.scoreA} - ${m.scoreB}` : 'VS'}</div>
+              <div class="col-span-4 flex flex-col items-center gap-2">${teamLogoHTML(b)}<div class="font-black text-sm">${b.name}</div></div>
+            </div>
+            <div class="text-xs text-slate-300">📅 ${m.date} • ${m.time}<br/>📍 ${m.venue}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openCreateTeamModal() {
+      const approved = getApprovedPlayers();
+      document.getElementById('modal-root').innerHTML = `
+        <div onclick="closeModal()" class="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+          <form onsubmit="handleCreateTeam(event)" onclick="event.stopPropagation()" class="card-dark text-white rounded-3xl max-w-md w-full p-6 space-y-4">
+            <div class="flex justify-between items-center">
+              <h2 class="text-lg font-black text-[#E4B85C]">Create New Team</h2>
+              <button type="button" onclick="closeModal()" class="px-2.5 py-1 rounded-lg bg-white/10 text-xs">✕</button>
+            </div>
+            <input id="ct-name" required placeholder="Team Name (e.g. Bolzano Eagles FC)" class="w-full px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-sm text-white"/>
+            <select id="ct-city" class="w-full px-3 py-2.5 rounded-xl bg-[#1A2B4C] border border-white/20 text-xs text-white">
+              <option>Bolzano</option><option>Trento</option><option>Vicenza</option><option>Verona</option><option>Merano</option>
+            </select>
+            <select id="ct-owner" class="w-full px-3 py-2.5 rounded-xl bg-[#1A2B4C] border border-white/20 text-xs text-white">
+              ${approved.map(p => `<option value="${p.id}">Owner: ${p.fullName}</option>`).join('')}
+            </select>
+            <button type="submit" class="w-full py-3 rounded-xl bg-[#E4B85C] text-[#101B31] font-extrabold text-sm">Create Team</button>
+          </form>
+        </div>
+      `;
+    }
+
+    function handleCreateTeam(e) {
+      e.preventDefault();
+      const ownerId = document.getElementById('ct-owner').value;
+      const owner = state.data.players.find(p => p.id === ownerId);
+      const t = {
+        id: 't_' + Date.now(),
+        name: document.getElementById('ct-name').value.trim(),
+        city: document.getElementById('ct-city').value,
+        ownerId,
+        ownerName: owner ? owner.fullName : 'Captain',
+        color: '#E4B85C',
+        bg: '#101B31',
+        memberIds: [ownerId],
+        status: 'Approved'
+      };
+      state.data.teams.unshift(t);
+      saveData();
+      closeModal();
+      showToast(t.name + ' created!');
+      render();
+    }
+
+    function render() {
+      renderNav();
+      const app = document.getElementById('app');
+      if (state.page === 'home') app.innerHTML = renderHome();
+      else if (state.page === 'players') app.innerHTML = renderPlayers();
+      else if (state.page === 'teams') app.innerHTML = renderTeams();
+      else if (state.page === 'matches') app.innerHTML = renderMatches();
+      else if (state.page === 'register') app.innerHTML = renderRegister();
+      else if (state.page === 'contact') app.innerHTML = renderContact();
+      else if (state.page === 'admin') app.innerHTML = renderAdmin();
+    }
+
+    window.addEventListener('DOMContentLoaded', render);
+  </script>
+</body>
+</html>
